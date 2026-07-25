@@ -9,10 +9,18 @@ const resolvers = {
     bookCount: async () => Book.collection.countDocuments(),
     authorCount: async () => Author.collection.countDocuments(),
     allBooks: async (root, args) => {
+      const filter = {};
       if (args.genre) {
-        return Book.find({ genres: { $in: [args.genre] } }).populate('author');
+        filter.genres = { $in: [args.genre] };
       }
-      return Book.find({}).populate('author');
+      if (args.author) {
+        const author = await Author.findOne({ name: args.author });
+        if (!author) {
+          return [];
+        }
+        filter.author = author._id;
+      }
+      return Book.find(filter).populate('author');
     },
     allAuthors: async () => {
       return Author.find({});
