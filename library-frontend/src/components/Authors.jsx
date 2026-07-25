@@ -2,7 +2,7 @@ import { useQuery, useMutation } from '@apollo/client/react';
 import { ALL_AUTHORS, EDIT_AUTHOR } from '../queries';
 import { useState } from 'react';
 
-const Authors = (props) => {
+const Authors = ({ token, show }) => {
   const result = useQuery(ALL_AUTHORS);
   const [name, setName] = useState('');
   const [born, setBorn] = useState('');
@@ -11,7 +11,7 @@ const Authors = (props) => {
     refetchQueries: [{ query: ALL_AUTHORS }],
   });
 
-  if (!props.show) {
+  if (!show) {
     return null;
   }
 
@@ -19,7 +19,12 @@ const Authors = (props) => {
     return <div>loading...</div>;
   }
 
-  const authors = result.data.allAuthors;
+  const authors = result.data?.allAuthors || [];
+  console.log('Query Result:', {
+    loading: result.loading,
+    error: result.error,
+    data: result.data,
+  });
 
   const submit = async (event) => {
     event.preventDefault();
@@ -51,35 +56,40 @@ const Authors = (props) => {
         </tbody>
       </table>
 
-      <h2>Set birthyear</h2>
-      <form onSubmit={submit}>
-        <div>
-          <label>
-            name
-            <select
-              value={name}
-              onChange={({ target }) => setName(target.value)}
-            >
-              {authors.map((a) => (
-                <option key={a.name} value={a.name}>
-                  {a.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <div>
-          <label>
-            born
-            <input
-              type="number"
-              value={born}
-              onChange={({ target }) => setBorn(target.value)}
-            />
-          </label>
-        </div>
-        <button type="submit">update author</button>
-      </form>
+      {token && (
+        <>
+          <h2>Set birthyear</h2>
+          <form onSubmit={submit}>
+            <div>
+              <label>
+                name
+                <select
+                  name="name"
+                  value={name}
+                  onChange={({ target }) => setName(target.value)}
+                >
+                  {authors.map((a) => (
+                    <option key={a.name} value={a.name}>
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div>
+              <label>
+                born
+                <input
+                  type="number"
+                  value={born}
+                  onChange={({ target }) => setBorn(target.value)}
+                />
+              </label>
+            </div>
+            <button type="submit">update author</button>
+          </form>
+        </>
+      )}
     </div>
   );
 };
